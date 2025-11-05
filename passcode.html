@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cute Passcode Lock</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Neue', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: url('https://img.freepik.com/premium-photo/seamless-pattern-cute-colorful-cats-various-poses-pink-background-with-white-polka-dots_14117-215781.jpg') center/cover no-repeat;
+        }
+        
+        .passcode-container {
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 25px;
+            padding: 30px;
+            text-align: center;
+            width: 320px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2), inset 0 -5px 10px rgba(0,0,0,0.1);
+            transform: perspective(600px) rotateX(5deg);
+        }
+        
+        h1 {
+            color: #ff6b81;
+            margin-bottom: 20px;
+            font-size: 24px;
+            font-family: 'Pacifico', cursive;
+        }
+        
+        .passcode-display {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+        
+        .passcode-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background-color: #ddd;
+            margin: 0 8px;
+            transition: background-color 0.3s;
+        }
+        
+        .passcode-dot.filled {
+            background-color: #ff6b81;
+        }
+        
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .number-btn, .action-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: none;
+            background-color: #f8f9fa;
+            font-size: 24px;
+            font-weight: bold;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1), inset 0 -3px 5px rgba(0,0,0,0.05);
+        }
+        
+        .number-btn:hover {
+            background-color: #ff6b81;
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        .number-btn:active, .action-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .action-btn:hover {
+            background-color: #6c757d;
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        .message {
+            margin-top: 15px;
+            min-height: 40px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Comic Neue', cursive;
+            transition: opacity 0.3s;
+        }
+        
+        .success {
+            color: #28a745;
+        }
+        
+        .error {
+            color: #dc3545;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .unlock-animation {
+            animation: unlock 0.5s;
+        }
+        
+        @keyframes unlock {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .attempt-counter {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #999;
+            font-family: 'Comic Neue', cursive;
+        }
+
+        /* Shake animation for incorrect passcode */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="passcode-container">
+        <h1>Unlock to see your gift</h1>
+        
+        <div class="passcode-display">
+            <div class="passcode-dot"></div>
+            <div class="passcode-dot"></div>
+            <div class="passcode-dot"></div>
+            <div class="passcode-dot"></div>
+            <div class="passcode-dot"></div>
+            <div class="passcode-dot"></div>
+        </div>
+        
+        <div class="keypad">
+            <button class="number-btn" data-number="1">1</button>
+            <button class="number-btn" data-number="2">2</button>
+            <button class="number-btn" data-number="3">3</button>
+            <button class="number-btn" data-number="4">4</button>
+            <button class="number-btn" data-number="5">5</button>
+            <button class="number-btn" data-number="6">6</button>
+            <button class="number-btn" data-number="7">7</button>
+            <button class="number-btn" data-number="8">8</button>
+            <button class="number-btn" data-number="9">9</button>
+            <button class="action-btn" id="clear-btn">⌫</button>
+            <button class="number-btn" data-number="0">0</button>
+            <button class="action-btn" id="enter-btn">↵</button>
+        </div>
+        
+        <div class="message" id="message"></div>
+        <div class="attempt-counter" id="attempt-counter"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const correctPasscode = '101124';
+            let enteredPasscode = '';
+            let failedAttempts = 0;
+            const dots = document.querySelectorAll('.passcode-dot');
+            const message = document.getElementById('message');
+            const attemptCounter = document.getElementById('attempt-counter');
+            const container = document.querySelector('.passcode-container');
+            
+            // Number buttons
+            document.querySelectorAll('.number-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    if (enteredPasscode.length < 6) {
+                        enteredPasscode += this.getAttribute('data-number');
+                        updateDots();
+                    }
+                });
+            });
+            
+            // Clear button
+            document.getElementById('clear-btn').addEventListener('click', function() {
+                enteredPasscode = '';
+                updateDots();
+                clearMessage();
+            });
+            
+            // Enter button
+            document.getElementById('enter-btn').addEventListener('click', function() {
+                if (enteredPasscode.length === 6) {
+                    if (enteredPasscode === correctPasscode) {
+                        message.textContent = "🎉 Huuuu~~~Let's go another page🎁";
+                        message.className = 'message success';
+                        
+                        setTimeout(function() {
+                            container.classList.add('unlock-animation');
+                            setTimeout(function() {
+                                window.location.href = 'envelope.html';
+                            }, 1000);
+                        }, 500);
+                    } else {
+                        failedAttempts++;
+                        updateAttemptMessage();
+                        enteredPasscode = '';
+                        updateDots();
+                        
+                        container.style.animation = 'shake 0.5s';
+                        setTimeout(() => { container.style.animation = ''; }, 500);
+                    }
+                } else {
+                    message.textContent = 'YOUR BIRTHDATE IDIOT!!';
+                    message.className = 'message error';
+                }
+            });
+            
+            function updateAttemptMessage() {
+                switch(failedAttempts) {
+                    case 1: message.textContent = 'Nah try again 😹'; break;
+                    case 2: message.textContent = 'Try your birthdate 🐱'; break;
+                    case 3: message.textContent = 'Try again in order dumbass!🐾'; break;
+                    case 4: message.textContent = 'Really???'; break;
+                    case 5: message.textContent = 'Tsk Here just take it! It\'s 101124'; break;
+                    default: message.textContent = 'Still wrong! Try again '; break;
+                }
+                message.className = 'message error';
+                if (failedAttempts > 0) attemptCounter.textContent = `Failed attempts: ${failedAttempts}`;
+            }
+            
+            function updateDots() {
+                dots.forEach((dot, index) => {
+                    if (index < enteredPasscode.length) dot.classList.add('filled');
+                    else dot.classList.remove('filled');
+                });
+            }
+            
+            function clearMessage() {
+                message.textContent = '';
+                message.className = 'message';
+                attemptCounter.textContent = '';
+            }
+        });
+    </script>
+</body>
+</html>

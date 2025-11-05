@@ -1,0 +1,277 @@
+/* --------------------------- Envelope ------------------------- */
+#envelope{
+    position: relative;
+    width: 280px;
+    height: 180px;
+    perspective: 800px; 
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    margin-left: auto;
+    margin-right: auto;
+    top: 150px;
+    background-color: #ffb6c1; /* light pink envelope body */
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+/* Flower seal */
+#envelope::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    background: radial-gradient(circle at 50% 50%, #ff69b4 0%, #ff1493 70%);
+    border-radius: 50%;
+    box-shadow: 0 0 6px rgba(0,0,0,0.2);
+    z-index: 4;
+}
+
+/* Envelope front parts */
+.front{
+    position: absolute;
+    width: 0;
+    height: 0;
+    z-index: 3;
+}
+.flap{
+    border-left: 140px solid transparent;
+    border-right: 140px solid transparent;
+    border-bottom: 82px solid transparent;
+    border-top: 98px solid #ff99aa; /* slightly darker pink flap */
+    transform-origin: top;
+}
+.pocket{
+    border-left: 140px solid #ffc0cb; /* pastel pink pocket sides */
+    border-right: 140px solid #ffc0cb;
+    border-bottom: 90px solid #ff99aa; /* matching flap base */
+    border-top: 90px solid transparent;
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+/* ------------------------- Letter --------------------------- */
+.letter{
+    position: relative;
+    background-color: #fff0f5; /* very soft pink letter */
+    width: 90%;
+    margin-left: auto;
+    margin-right: auto;
+    height: 90%;
+    top: 5%;
+    border-radius: 6px;
+    box-shadow: 0 2px 26px rgba(0,0,0,0.12);
+}
+.letter:after{
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.00) 25%,
+                     rgba(255,227,239,0.70) 55%, rgba(215,227,239,1.00) 100%);
+}
+.words{
+    position: absolute;
+    left: 10%;
+    width: 80%;
+    height: 14%;
+    background-color: #ffe4e1; /* soft pink text lines */
+}
+.words.line1{
+    top: 15%;
+    width: 20%;
+    height: 7%;
+}
+.words.line2{
+    top: 30%;
+}
+.words.line3{
+    top: 50%;
+}
+.words.line4{
+    top: 70%;
+}
+
+/* --------------------- Envelope Animations ----------------- */
+.open .flap{
+    transform: rotateX(180deg);
+    transition: transform 0.4s ease, z-index 0.6s;
+    z-index: 1;
+}
+.close .flap{
+    transform: rotateX(0deg);
+    transition: transform 0.4s 0.6s ease, z-index 1s;
+    z-index: 5;
+}
+.close .letter{
+    transform: translateY(0px);
+    transition: transform 0.4s ease, z-index 1s;
+    z-index: 1;
+}
+.open .letter{
+    transform: translateY(-60px);
+    transition: transform 0.4s 0.6s ease, z-index 0.6s;
+    z-index: 2;
+}
+
+/* -------------------------- Hearts -------------------------- */
+.hearts{
+    position: absolute;
+    top: 90px;
+    left: 0;
+    right: 0;
+    z-index: 2;
+}
+.heart{
+    position: absolute;
+    bottom: 0;
+    right: 10%;
+}
+.heart::before, .heart::after{
+    position: absolute;
+    content: "";
+    left: 50px;
+    top: 0;
+    width: 50px;
+    height: 80px;
+    background-color: #ff4d6d; /* vibrant pink hearts */
+    border-radius: 50px 50px 0 0;
+    transform: rotate(-45deg);
+    transform-origin: 0 100%;
+}
+.heart::after{
+    left: 0;
+    transform: rotate(45deg);
+    transform-origin: 100% 100%;
+}
+.close .heart{
+    opacity: 0;
+    animation: none;
+}
+.a1{
+    left: 20%;
+    transform: scale(0.6);
+    opacity: 1;
+    animation: animate 4s linear 1, sideSway 2s ease-in-out 4 alternate;
+    animation-fill-mode: forwards;
+    animation-delay: 0.7s;
+}
+.a2{
+    left: 55%;
+    transform: scale(1);
+    opacity: 1;
+    animation: animate 5s linear 1, sideSway 4s ease-in-out 2 alternate;
+    animation-fill-mode: forwards;
+    animation-delay: 0.7s;
+}
+.a3{
+    left: 10%;
+    transform: scale(0.8);
+    opacity: 1;
+    animation: animate 7s linear 1, sideSway 2s ease-in-out 6 alternate;
+    animation-fill-mode: forwards;
+    animation-delay: 0.7s;
+}
+@keyframes animate{
+    0%{
+        top: 0;
+    }
+    100%{
+        top: -600px;
+    }
+}
+@keyframes sideSway{
+    0%{
+        margin-left: 0px;
+    }
+    100%{
+        margin-left: 50px;
+    }
+}
+
+/* --------------------------- Body Background ------------------ */
+body{
+    background-image: url('https://img.freepik.com/premium-vector/cute-baby-bear-pink-doodle-seamless-pattern-nursery-pattern_513640-1693.jpg?w=2000');
+    background-size: cover;
+    background-position: center;
+}
+
+/* -------------------------- Envelope Wrapper ----------------- */
+.envelope-wrapper{
+    height: 380px;
+}
+
+/* -------------------------- Buttons ------------------------- */
+.reset{
+    text-align: center;
+}
+
+/* --------------------------- Flower/Star Seal ----------------- */
+.seal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(15deg);
+    width: 40px;
+    height: 40px;
+    background-color: #ff1493; /* bright pink star */
+    clip-path: polygon(
+        50% 0%,
+        61% 35%,
+        98% 35%,
+        68% 57%,
+        79% 91%,
+        50% 70%,
+        21% 91%,
+        32% 57%,
+        2% 35%,
+        39% 35%
+    );
+    z-index: 4;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+/* --------------------------- Prompt Container -------------------- */
+/* --------------------------- Prompt Container -------------------- */
+.prompt-container {
+    width: 300px;
+    margin: 0px auto 11px auto; /* closer to envelope */
+    padding: 15px;
+    text-align: center;
+    font-family: 'Comic Sans MS', cursive, sans-serif; /* cute/lovable font */
+    font-size: 18px;
+    color: #ff4d6d; /* pink text */
+    border: 2px dotted #ff69b4; /* dotted border */
+    border-radius: 12px;
+    background-color: rgba(255, 240, 245, 0.6); /* soft transparent background */
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+/* -------------------------- Buttons ------------------------- */
+.reset button {
+    font-weight: 800;
+    font-style: normal;
+    transition: all 0.2s linear;
+    --webkit-appearance: none;
+    background: linear-gradient(135deg, #ffb6c1, #ff69b4);  /* cute pink gradient */
+    border: 2px dotted #ff69b4;  /* dotted pink border */
+    border-radius: 25px;           /* fully rounded */
+    color: #fff;                   /* white text */
+    display: inline-block;
+    font-size: 14px;
+    text-transform: uppercase;
+    margin: 5px;
+    padding: 10px 20px;
+    line-height: 1em;
+    text-decoration: none;
+    min-width: 120px;
+    outline: none;
+}
+
+.reset button:hover {
+    background: linear-gradient(135deg, #ff69b4, #ff1493); /* darker pink gradient on hover */
+    color: #fff;
+}
+
